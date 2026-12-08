@@ -1,11 +1,15 @@
 {
-  "name": "my-app",
+  "name": "sim",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "acdev dev",
     "build": "acdev build",
-    "check": "acdev check"
+    "check": "acdev check",
+    "assemble": "node scripts/assemble-bundle.mjs"
+  },
+  "dependencies": {
+    "tar": "^7.5.19"
   },
   "devDependencies": {
     "@acde/api": "file:./.acde-sdk"
