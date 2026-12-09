@@ -55,7 +55,7 @@ export async function extractBundle() {
   for (const relative of ['runtime/bin/bun', 'runtime/bin/node', 'redis/redis-server']) {
     await fs.chmod(path.join(bundleDir, relative), 0o755);
   }
-  const postgresBin = path.join(bundleDir, 'postgres', 'bin');
+  const postgresBin = path.join(bundleDir, 'postgres', 'lib', 'postgresql', '17', 'bin');
   for (const entry of await fs.readdir(postgresBin)) await fs.chmod(path.join(postgresBin, entry), 0o755);
   await fs.writeFile(marker, `${fingerprint}\n`);
 }

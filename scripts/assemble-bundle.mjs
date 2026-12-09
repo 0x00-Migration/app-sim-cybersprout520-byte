@@ -29,6 +29,10 @@ function docker(...args) {
 await fs.rm(source, { recursive: true, force: true });
 await fs.mkdir(source, { recursive: true });
 await fs.mkdir(path.join(source, 'runtime', 'bin'), { recursive: true });
+// Keep Debian's relative layout (lib/postgresql/17/bin next to share/postgresql/17): PostgreSQL only finds its
+// share and pkglib directories relative to its own binary when the binary sits under that tail.
+await fs.mkdir(path.join(source, 'postgres', 'lib', 'postgresql'), { recursive: true });
+await fs.mkdir(path.join(source, 'postgres', 'share', 'postgresql'), { recursive: true });
 
 const containers = [];
 try {
@@ -43,8 +47,10 @@ try {
   docker('cp', `${byName.migrations}:/app`, path.join(source, 'sim-migrations'));
   docker('cp', `${byName.app}:/usr/local/bin/bun`, path.join(source, 'runtime', 'bin', 'bun'));
   docker('cp', `${byName.app}:/usr/bin/node`, path.join(source, 'runtime', 'bin', 'node'));
-  docker('cp', `${byName.postgres}:/usr/lib/postgresql/17`, path.join(source, 'postgres'));
-  docker('cp', `${byName.postgres}:/usr/share/postgresql/17`, path.join(source, 'postgres', 'share'));
+  docker('cp', `${byName.postgres}:/usr/lib/postgresql/17`, path.join(source, 'postgres', 'lib', 'postgresql', '17'));
+  docker('cp', `${byName.postgres}:/usr/share/postgresql/17`, path.join(source, 'postgres', 'share', 'postgresql', '17'));
+  // share/postgresql/17/postgresql.conf.sample is a symlink to ../postgresql.conf.sample in the postgres image
+  docker('cp', `${byName.postgres}:/usr/share/postgresql/postgresql.conf.sample`, path.join(source, 'postgres', 'share', 'postgresql', 'postgresql.conf.sample'));
   docker('cp', `${byName.postgres}:/lib/x86_64-linux-gnu`, path.join(source, 'runtime', 'lib'));
   docker('cp', `${byName.redis}:/usr/local/bin/redis-server`, path.join(source, 'redis', 'redis-server'));
 } finally {
@@ -54,8 +60,8 @@ try {
 await fs.chmod(path.join(source, 'runtime', 'bin', 'bun'), 0o755);
 await fs.chmod(path.join(source, 'runtime', 'bin', 'node'), 0o755);
 await fs.chmod(path.join(source, 'redis', 'redis-server'), 0o755);
-for (const entry of await fs.readdir(path.join(source, 'postgres', 'bin'))) {
-  await fs.chmod(path.join(source, 'postgres', 'bin', entry), 0o755);
+for (const entry of await fs.readdir(path.join(source, 'postgres', 'lib', 'postgresql', '17', 'bin'))) {
+  await fs.chmod(path.join(source, 'postgres', 'lib', 'postgresql', '17', 'bin', entry), 0o755);
 }
 
 await fs.mkdir(assets, { recursive: true });

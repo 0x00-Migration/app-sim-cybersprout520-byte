@@ -9,13 +9,13 @@ function libraryPath(bundleDir, ...dirs) {
 
 async function startPostgres(bundleDir, dataDir, port) {
   const root = path.join(bundleDir, 'postgres');
-  const bin = path.join(root, 'bin');
+  const bin = path.join(root, 'lib', 'postgresql', '17', 'bin');
   const pgData = path.join(dataDir, 'postgres-data');
   const socketDir = path.join(dataDir, 'postgres-socket');
   await fs.mkdir(socketDir, { recursive: true });
   const env = { ...process.env, LD_LIBRARY_PATH: libraryPath(bundleDir, 'runtime', 'lib') };
   if (!await fs.access(path.join(pgData, 'PG_VERSION')).then(() => true, () => false)) {
-    await run(path.join(bin, 'initdb'), ['-D', pgData, '-L', path.join(root, 'share'), '--auth=trust', '--username=postgres'], { env });
+    await run(path.join(bin, 'initdb'), ['-D', pgData, '-L', path.join(root, 'share', 'postgresql', '17'), '--auth=trust', '--username=postgres'], { env });
   }
   await run(path.join(bin, 'pg_ctl'), [
     '-D', pgData,
