@@ -9,7 +9,71 @@
   "size": [1440, 900],
   "multiple": true,
   "heapMb": 8192,
-  "capabilities": {},
+  "capabilities": { "open": ["sim"] },
+  "actions": [
+    {
+      "name": "list_workflows",
+      "description": "List workflows visible to the signed-in Sim user.",
+      "inputSchema": { "type": "object", "properties": {} },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "workflows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": { "type": "string" },
+                "name": { "type": "string" },
+                "workspaceId": { "type": "string" },
+                "updatedAt": { "type": "string" }
+              }
+            }
+          }
+        }
+      },
+      "annotations": { "readOnly": true }
+    },
+    {
+      "name": "create_workflow",
+      "description": "Create a Sim workflow, optionally with Start, Agent and Function blocks already connected.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "workspaceId": { "type": "string" },
+          "withStarterBlocks": { "type": "boolean" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "workflowId": { "type": "string" },
+          "url": { "type": "string" },
+          "blocks": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    {
+      "name": "run_workflow",
+      "description": "Run a saved Sim workflow and return each block's output.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["workflowId"],
+        "properties": { "workflowId": { "type": "string" } }
+      },
+      "annotations": { "longRunning": true }
+    },
+    {
+      "name": "open_workflow",
+      "description": "Open a saved Sim workflow in a new app window.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["workflowId"],
+        "properties": { "workflowId": { "type": "string" } }
+      }
+    }
+  ],
   "optional": [],
   "services": [],
   "requests": [],

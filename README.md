@@ -52,11 +52,14 @@ All mutable data is under `ACDE_APP_DATA`: PostgreSQL data, Redis data, uploaded
 ## New features
 
 - **Offline deterministic Agent model:** an OpenAI-compatible local endpoint lets the core Agent workflow run without a paid API key. To check it, run a workflow with the `local-mock` model and confirm the Agent output is `Local deterministic agent response.`
+- **Dopame window integration:** the File menu can open a second Sim window or close the current window. Both windows share the same PostgreSQL-backed workflow and Socket.IO collaboration service.
+- **Manager actions:** `list_workflows`, `create_workflow`, `run_workflow` and `open_workflow` are callable through `acde:actions`. `create_workflow` can place and connect Start, Agent and Function blocks automatically.
 
 ## Manager AI
 
 - **Operable:** the upstream UI uses named form fields, buttons, links, dialogs and canvas controls. The gateway health state is exposed as text.
-- **Callable:** no `acde:actions` functions are declared in this submission; the manager operates the app through its accessible UI controls.
+- **Callable:** the app declares four actions. `create_workflow` accepts `name`, optional `workspaceId` and `withStarterBlocks`; `run_workflow` returns per-block output; `open_workflow` opens the saved canvas in a new window.
+- **Automated bridge check:** `bun run test:bridge` exercises workflow creation, starter-block wiring and streaming execution parsing without starting the full runtime.
 
 ## AI tools
 

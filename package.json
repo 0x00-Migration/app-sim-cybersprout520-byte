@@ -6,6 +6,7 @@
     "dev": "acdev dev",
     "build": "acdev build",
     "check": "acdev check",
+    "test:bridge": "node scripts/test-bridge.mjs",
     "assemble": "node scripts/assemble-bundle.mjs"
   },
   "dependencies": {
